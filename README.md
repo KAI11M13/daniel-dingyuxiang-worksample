@@ -1,5 +1,17 @@
 # Daniel Ding / Yuxiang Ding | Analytics portfolio
 
+## Work samples by business need
+
+| Business need | Industry | Work sample | Data |
+|---|---|---|---|
+| Growth and store performance | E-commerce | [DTC analytics portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/) | Sample data |
+| Market prioritization | Automotive | [BYD electric vehicles in Singapore](work-samples/market-entry-ev-singapore/) | Public data |
+| Demand forecasting | Liquor retail | [Iowa liquor purchases](work-samples/demand-forecasting-liquor-retail/) | Public data |
+| Quality control | Online marketplace | [Olist marketplace](work-samples/quality-control-marketplace/) | Public data |
+| Customer conversion | E-commerce | [Taobao user behavior](work-samples/customer-conversion-taobao/) | Public data |
+
+## DTC analytics portfolio
+
 [Open the portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/)
 
 English editions of selected e-commerce reports. Public copies retain the source layouts and use sample data. Customer messages are fictional. Each report is a separate demonstration.
