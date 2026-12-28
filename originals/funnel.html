@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>DTC October · Place Conversion · Synthetic demo</title>
+<title>DTC October · Place Conversion · Sample Data</title>
 <style>
 .viz-root{
   color-scheme:light;
@@ -64,7 +64,7 @@ svg .lbl{fill:var(--text-primary);font-size:11px}
 <body>
 <div class="viz-root">
 <div class="wrap">
-<h1>Onsite conversion · October overview</h1>
+<h1>Onsite conversion · October overview · Sample Data</h1>
 <p class="sub">US / JP / UK / DE · 2026-10-01 to 10-31 · vs 2026   September, prior year 2025   October · Funnel Shopify sessions, Device GA4 device report</p>
 <div class="cards">
 <div class="card"><h3>Traffic</h3><p>US sessions rose 20% from September. Compare each market with its prior year.</p></div>
@@ -172,5 +172,5 @@ bars('c2',short.map(s=>raw[s].map(f.done)),months,{d:1});
 bars('c3',short.map(s=>[reported.atc[s],f.atc(raw[s][1]),f.atc(raw[s][2])]),months);
 bars('c4',short.map(s=>[dev[s][0],dev[s][2]]),['Mobile','Desktop'],{labelAll:true,xs:short.map(s=>` (${(dev[s][3]/dev[s][1]).toFixed(1)}→${(dev[s][2]/dev[s][0]).toFixed(1)}×) `)});
 </script>
-<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Synthetic data</a></body>
+<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Sample data</a></body>
 </html>

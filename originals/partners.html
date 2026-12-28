@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Partner media valuation · Synthetic demo</title>
+<title>Partner media valuation · Sample Data</title>
 
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--rule)}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<h1>Trade campaign visibility for better supply terms</h1>
+<h1>Trade campaign visibility for better supply terms · Sample Data</h1>
 <p class="lede">The baseline package delivers CNY 40k to 80k of estimated media value. Use one credit against a single commercial term.</p>
 <div class="args">
 <div class="arg"><span class="tag">01 Retail</span><b>CNY 30k to 60k</b><p>A monthly window placement generates an estimated 1.5 million impressions at a reference CPM of JPY 500 to 1,000.</p><small>Use rental value as a sensitivity check.</small></div>
@@ -211,5 +211,5 @@ document.getElementById('mg').innerHTML=prices.map(p=>{const rmb=p/1.1*fx;return
 document.getElementById('moq').innerHTML=pk.map(d=>{const q=v=>Math.max(0,Math.round(3000-v*1e4/sp)).toLocaleString('en-US');const u=v=>Math.round(v*1e4/1000);return `<tr><td>${esc(d.n)}</td><td class="n">${f1(d.lo)}–${f1(d.hi)} ×10k CNY</td><td class="n">${q(d.hi)}–${q(d.lo)} units</td><td class="n">${u(d.lo)}–${u(d.hi)} CNY</td></tr>`}).join('');
 }
 </script>
-<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Synthetic data</a></body>
+<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Sample data</a></body>
 </html>
