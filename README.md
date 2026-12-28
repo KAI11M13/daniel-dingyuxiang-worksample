@@ -1,4 +1,4 @@
-# Daniel Ding | Analytics portfolio
+# Daniel Ding / Yuxiang Ding | Analytics portfolio
 
 [Open the portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/)
 
