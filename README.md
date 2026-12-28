@@ -9,6 +9,18 @@
 | Demand forecasting | Liquor retail | [Iowa liquor purchases](work-samples/demand-forecasting-liquor-retail/) | Public data |
 | Quality control | Online marketplace | [Olist marketplace](work-samples/quality-control-marketplace/) | Public data |
 
+## Technical skills
+
+| Area | Tools and methods |
+|---|---|
+| Data analysis | SQL (BigQuery, MySQL, Hive, Spark SQL), Python (pandas, NumPy, scikit-learn), Excel |
+| Dashboards | Power BI, Tableau |
+| Web and store analytics | GA4, Shopify, Microsoft Clarity, Ptengine |
+| Advertising and email | Google Ads, Meta Ads, Triple Whale, Klaviyo |
+| Marketing science | Data-driven and multi-touch attribution, marketing mix modeling (MMM), A/B testing |
+| Automation and AI | UiPath, UiBot, Coze |
+| Design | Figma |
+
 ## DTC analytics portfolio
 
 [Open the portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/)
