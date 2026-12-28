@@ -1,14 +1,16 @@
-# Daniel Ding | Product analytics portfolio
+# Daniel Ding | Analytics portfolio
 
-An English portfolio of 15 interactive work samples for recruiting. [Explore the live portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/) or download this repository and open index.html locally.
+[Open the portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/)
 
-All numbers, customer comments and product names in the dashboards are synthetic. Each study illustrates a method used in e-commerce analysis or a proposed experiment. The examples are independent unless they share the same generated catalog.
+English editions of selected e-commerce reports. Public copies retain the source layouts and use synthetic data. Customer messages are fictional. Each report is a separate demonstration.
 
-## Suggested starting points
-
-* Product management · Explore the daily review queue (#daily) and the linked product charts (#sku).
-* Marketing science · Compare campaign counts (#ads) and test attribution rules (#paths).
-* Customer research · Review monthly support themes (#voice) and model a loyalty experiment (#loyalty).
-
-The site runs locally in a browser with index.html and app.js in the same folder.
-
+* [Daily product monitor](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/daily.html)
+* [Voice of the customer](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/voc.html)
+* [Global weekly report](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/review.html)
+* [Japan · SKU analysis](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/sku.html)
+* [United Kingdom · SKU analysis](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/sku-uk.html)
+* [Germany · SKU analysis](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/sku-de.html)
+* [Product portfolio](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/mix.html)
+* [Campaign calendar](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/calendar.html)
+* [Onsite conversion](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/funnel.html)
+* [Partnership valuation](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/partners.html)

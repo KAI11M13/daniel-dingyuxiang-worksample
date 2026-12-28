@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK · SKU linked charts（GA Traffic × Profit） · Synthetic demo</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { background:#f7f8fa; font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif; color:#243447; }
+  #app { max-width:1500px; margin:auto; padding:30px 34px 46px; }
+  .head { border-bottom:1px solid #d8dde3; padding-bottom:18px; margin-bottom:18px; }
+  h1 { font-size:27px; font-weight:700; letter-spacing:.3px; }
+  .sub { font-size:13px; color:#6b7888; margin-top:8px; line-height:1.75; }
+  .warn { display:inline-block; margin-top:10px; font-size:12.5px; color:#9c5a1f; background:#fff3e8; border:1px solid #f0d5b8; border-radius:6px; padding:7px 12px; }
+  #linkbar { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:18px; }
+  .chip { font-size:13px; padding:7px 13px; border:1px solid #d3d9e0; border-radius:18px; background:#fff; color:#52606f; cursor:pointer; white-space:nowrap; }
+  .chip:hover { border-color:#FF6727; color:#C94A14; }
+  .chip.on { background:#FF6727; border-color:#FF6727; color:#fff; font-weight:600; }
+  .clearbtn { font-size:12.5px; color:#6b7888; background:none; border:none; cursor:pointer; text-decoration:underline; margin-left:4px; }
+  .layout { display:flex; gap:20px; align-items:flex-start; }
+  .charts { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:18px; }
+  .card { background:#fff; border:1px solid #e3e1d8; border-radius:10px; padding:18px 20px 14px; }
+  .chead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:6px; }
+  .chead h2 { font-size:17px; font-weight:700; }
+  .chead .hint { font-size:12.5px; color:#8a94a3; }
+  svg.chart { width:100%; height:auto; display:block; }
+  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:12px; color:#6b7888; margin-top:8px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  aside { flex:0 0 350px; position:sticky; top:20px; }
+  .detail { background:#fff; border:1px solid #e3e1d8; border-radius:10px; padding:20px 22px; }
+  .kicker { font-size:12px; color:#8a94a3; letter-spacing:.8px; }
+  .dname { font-size:20px; font-weight:700; margin:5px 0 9px; line-height:1.3; }
+  .verdict { display:inline-block; font-size:13px; font-weight:600; padding:5px 11px; border-radius:5px; margin-bottom:16px; }
+  .dsec { border-top:1px solid #e8e6dd; padding:12px 0 6px; }
+  .dsec h3 { font-size:12.5px; color:#44546a; font-weight:700; margin-bottom:9px; }
+  .g { display:flex; justify-content:space-between; gap:10px; font-size:13.5px; padding:5px 0; border-bottom:1px dashed #eeeae0; }
+  .g .k { color:#6b7888; }
+  .g .v { font-weight:700; text-align:right; }
+  .gapbox { margin-top:14px; background:#f7f8fa; border-radius:7px; padding:11px 13px; font-size:12.5px; line-height:1.65; color:#52606f; }
+  .empty { color:#98a2af; font-size:13px; padding:10px 0; }
+  .concl { margin-top:26px; background:#fff; border:1px solid #e3e1d8; border-radius:10px; padding:22px 26px 18px; }
+  .concl h2 { font-size:18px; font-weight:700; margin-bottom:6px; }
+  .concl .lead { font-size:13px; color:#6b7888; line-height:1.7; margin-bottom:16px; }
+  .items { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; }
+  .item { border-left:3px solid #FF6727; background:#fffaf7; padding:11px 14px; border-radius:0 7px 7px 0; }
+  .item h3 { font-size:14px; font-weight:700; margin-bottom:6px; color:#C94A14; }
+  .item p { font-size:13px; line-height:1.75; color:#3b4a5a; }
+  .foot { font-size:12px; color:#98a2af; line-height:1.75; margin-top:18px; border-top:1px solid #eeeae0; padding-top:13px; }
+  @media(max-width:1100px){ .layout{display:block} aside{position:static;margin-top:18px} .items{grid-template-columns:1fr} }
+  .concl table { width:100%; border-collapse:collapse; font-size:12.3px; margin-top:8px; }
+  .concl th, .concl td { border-bottom:1px solid #ecebe4; padding:6px 7px; text-align:right; white-space:nowrap; }
+  .concl th { background:#f3f4f2; color:#44546a; font-weight:600; }
+  .concl td.l, .concl th.l { text-align:left; white-space:normal; }
+  .concl details { margin-top:10px; }
+  .concl summary { cursor:pointer; font-size:14px; font-weight:700; color:#243447; padding:5px 0; }
+  .tw { overflow-x:auto; }
+  .gasrc div { display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-bottom:1px dashed #eeeae0; }
+  .gasrc span { color:#8a94a3; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="head">
+    <h1>UK · SKU linked charts（GA Traffic × Profit）</h1>
+    <div class="sub">Select a SKU in the margin chart to highlight its product family and format in the traffic chart. Select a traffic bubble to inspect a related SKU.</div>
+    <div class="warn">GA4 uses local currency. Finance reports in CNY. Compare positions and shares across the two charts.</div>
+  </div>
+  <div id="linkbar"></div>
+  <div class="layout">
+    <div class="charts">
+      <section class="card">
+        <div class="chead"><h2>Chart 1 · Traffic efficiency（GA4 item · linked by format）</h2><div class="hint">Top right＝efficient reach · Bottom right＝low yield</div></div>
+        <svg id="c1" class="chart" viewBox="0 0 960 440" role="img" aria-label="UK SKU Traffic efficiency"></svg>
+        <div class="legend"><span><i class="dot" style="background:#FF6727"></i>Per session revenue ≥ mean</span><span><i class="dot" style="background:#9A9A9A"></i>Below mean</span><span>Area＝GA item revenue</span></div>
+      </section>
+      <section class="card">
+        <div class="chead"><h2>Chart 2 · Profitability（Finance SKU level · by SKU link）</h2><div class="hint">Top right＝strong margin · Bottom right＝loss</div></div>
+        <svg id="c2" class="chart" viewBox="0 0 960 440" role="img" aria-label="UK SKU Revenue share and margin"></svg>
+        <div class="legend"><span><i class="dot" style="background:#FF6727"></i>Op. margin ≥ 10%</span><span><i class="dot" style="background:#FFA47D"></i>0% ~ 10%</span><span><i class="dot" style="background:#9A9A9A"></i>−10% ~ 0%</span><span><i class="dot" style="background:#595959"></i>Loss &lt; −10%</span><span>Dashed＝break-even 0%</span><span>Area＝net revenue</span></div>
+      </section>
+    </div>
+    <aside><div class="detail" id="detail"></div></aside>
+  </div>
+
+  <section class="concl">
+    <h2>Product insights</h2>
+    <div class="lead">Read traffic efficiency alongside operating margin to prioritize product tests.</div>
+    <div class="items"><div class="item"><h3>Margin risk</h3><p>Check costs for items below break-even.</p></div><div class="item"><h3>Traffic opportunity</h3><p>Test more visibility for high-margin items.</p></div><div class="item"><h3>Bundle mix</h3><p>Compare each bundle with its base product.</p></div></div>
+    <div class="foot">Bubble area represents revenue. Demo data uses fictional products.</div>
+  </section>
+
+  <section class="concl">
+    <h2>Appendix：Finance SKU details（Chart 2 data，ranked by revenue）</h2>
+    <details open>
+      <div class="tw"><table><thead><tr><th>#</th><th class="l">Series</th><th class="l">Format</th><th class="l">SKU（Finance product）</th><th>revenue（CNY）</th><th>Share</th><th>Units</th><th>Gross margin</th><th>Op. margin</th><th>Op. profit（CNY）</th></tr></thead><tbody><tr><td>1</td><td>L9</td><td>bundle</td><td>L9 Kit A</td><td>2862496</td><td>5.533%</td><td>262</td><td>58%</td><td>16.9%</td><td>483762</td></tr><tr><td>2</td><td>L5</td><td>solo</td><td>L5 Base A</td><td>2785107</td><td>5.384%</td><td>587</td><td>64%</td><td>23.7%</td><td>660070</td></tr><tr><td>3</td><td>L3</td><td>solo</td><td>L3 Base B</td><td>2774661</td><td>5.364%</td><td>597</td><td>55%</td><td>4.3%</td><td>119310</td></tr><tr><td>4</td><td>L7</td><td>solo</td><td>L7 Base A</td><td>2713366</td><td>5.245%</td><td>535</td><td>44%</td><td>20.1%</td><td>545387</td></tr><tr><td>5</td><td>L1</td><td>solo</td><td>L1 Base B</td><td>2712998</td><td>5.244%</td><td>222</td><td>62%</td><td>4.5%</td><td>122085</td></tr><tr><td>6</td><td>L7</td><td>solo</td><td>L7 Base B</td><td>2594355</td><td>5.015%</td><td>325</td><td>45%</td><td>-6.4%</td><td>-166039</td></tr><tr><td>7</td><td>L8</td><td>solo</td><td>L8 Base B</td><td>2568496</td><td>4.965%</td><td>548</td><td>62%</td><td>5.5%</td><td>141267</td></tr><tr><td>8</td><td>L8</td><td>bundle</td><td>L8 Kit A</td><td>2496650</td><td>4.826%</td><td>136</td><td>55%</td><td>8.4%</td><td>209719</td></tr><tr><td>9</td><td>L5</td><td>bundle</td><td>L5 Kit B</td><td>2433339</td><td>4.704%</td><td>472</td><td>52%</td><td>-5.5%</td><td>-133834</td></tr><tr><td>10</td><td>L3</td><td>bundle</td><td>L3 Kit A</td><td>2260909</td><td>4.37%</td><td>265</td><td>61%</td><td>2.0%</td><td>45218</td></tr><tr><td>11</td><td>L6</td><td>solo</td><td>L6 Base B</td><td>2182454</td><td>4.219%</td><td>483</td><td>46%</td><td>17.3%</td><td>377565</td></tr><tr><td>12</td><td>L4</td><td>solo</td><td>L4 Base B</td><td>2010922</td><td>3.887%</td><td>221</td><td>51%</td><td>24.6%</td><td>494687</td></tr><tr><td>13</td><td>L3</td><td>solo</td><td>L3 Base A</td><td>1985759</td><td>3.839%</td><td>156</td><td>57%</td><td>2.2%</td><td>43687</td></tr><tr><td>14</td><td>L7</td><td>bundle</td><td>L7 Kit A</td><td>1957819</td><td>3.785%</td><td>420</td><td>58%</td><td>6.4%</td><td>125300</td></tr><tr><td>15</td><td>L4</td><td>bundle</td><td>L4 Kit B</td><td>1768099</td><td>3.418%</td><td>488</td><td>47%</td><td>33.0%</td><td>583473</td></tr><tr><td>16</td><td>L4</td><td>bundle</td><td>L4 Kit A</td><td>1742847</td><td>3.369%</td><td>263</td><td>53%</td><td>30.5%</td><td>531568</td></tr><tr><td>17</td><td>L2</td><td>solo</td><td>L2 Base A</td><td>1582261</td><td>3.059%</td><td>411</td><td>61%</td><td>18.1%</td><td>286389</td></tr><tr><td>18</td><td>L5</td><td>solo</td><td>L5 Base B</td><td>1427808</td><td>2.76%</td><td>407</td><td>51%</td><td>11.7%</td><td>167054</td></tr><tr><td>19</td><td>L6</td><td>solo</td><td>L6 Base A</td><td>1130734</td><td>2.186%</td><td>530</td><td>56%</td><td>4.6%</td><td>52014</td></tr><tr><td>20</td><td>L2</td><td>solo</td><td>L2 Base B</td><td>1032904</td><td>1.997%</td><td>404</td><td>51%</td><td>9.8%</td><td>101225</td></tr><tr><td>21</td><td>L5</td><td>bundle</td><td>L5 Kit A</td><td>1027369</td><td>1.986%</td><td>287</td><td>61%</td><td>-9.6%</td><td>-98627</td></tr><tr><td>22</td><td>L4</td><td>solo</td><td>L4 Base A</td><td>1013838</td><td>1.96%</td><td>273</td><td>41%</td><td>6.9%</td><td>69955</td></tr><tr><td>23</td><td>L7</td><td>bundle</td><td>L7 Kit B</td><td>988866</td><td>1.912%</td><td>547</td><td>45%</td><td>-3.3%</td><td>-32633</td></tr><tr><td>24</td><td>L1</td><td>solo</td><td>L1 Base A</td><td>868620</td><td>1.679%</td><td>188</td><td>64%</td><td>-9.9%</td><td>-85993</td></tr><tr><td>25</td><td>L2</td><td>bundle</td><td>L2 Kit A</td><td>864399</td><td>1.671%</td><td>242</td><td>47%</td><td>16.0%</td><td>138304</td></tr><tr><td>26</td><td>L6</td><td>bundle</td><td>L6 Kit A</td><td>827897</td><td>1.6%</td><td>467</td><td>41%</td><td>30.1%</td><td>249197</td></tr><tr><td>27</td><td>L8</td><td>solo</td><td>L8 Base A</td><td>627318</td><td>1.213%</td><td>212</td><td>61%</td><td>30.9%</td><td>193841</td></tr><tr><td>28</td><td>L2</td><td>bundle</td><td>L2 Kit B</td><td>574361</td><td>1.11%</td><td>536</td><td>43%</td><td>31.4%</td><td>180349</td></tr><tr><td>29</td><td>L6</td><td>bundle</td><td>L6 Kit B</td><td>545218</td><td>1.054%</td><td>183</td><td>42%</td><td>28.0%</td><td>152661</td></tr><tr><td>30</td><td>L1</td><td>bundle</td><td>L1 Kit B</td><td>505400</td><td>0.977%</td><td>464</td><td>55%</td><td>27.0%</td><td>136458</td></tr><tr><td>31</td><td>L1</td><td>bundle</td><td>L1 Kit A</td><td>355681</td><td>0.688%</td><td>390</td><td>53%</td><td>22.2%</td><td>78961</td></tr><tr><td>32</td><td>L9</td><td>solo</td><td>L9 Base A</td><td>290217</td><td>0.561%</td><td>483</td><td>59%</td><td>-7.4%</td><td>-21476</td></tr><tr><td>33</td><td>L3</td><td>bundle</td><td>L3 Kit B</td><td>218544</td><td>0.422%</td><td>260</td><td>56%</td><td>-6.7%</td><td>-14642</td></tr></tbody></table></div>
+    </details>
+  </section>
+</div>
+<script>
+const D = {"SITE":"UK","CUR":"£","U1":"session","MONTH":"Nov 2026","TRAF":"Sessions","MEANRPS":7.2,"MEANCV":0.83,"C1X":15,"C1Y":18,"C1YS":3,"C2X":8,"C2XS":2,"C2Y":9,"C2YS":10,"X1T":"Session share →","Y1T":"Revenue / session (£)","G":[{"k":"g5","n":"L3 Base","full":"L3 Base","spu":"L3","ss":78343,"vw":78343,"ct":157,"pc":144,"rev":626744,"rps":8.0,"cv":0.18,"grp":"solo","sh":8.675,"rsh":9.66},{"k":"g12","n":"L6 Kit","full":"L6 Kit","spu":"L6","ss":77435,"vw":77435,"ct":177,"pc":44,"rev":774350,"rps":10.0,"cv":0.06,"grp":"bundle","sh":8.575,"rsh":11.93},{"k":"g8","n":"L4 Kit","full":"L4 Kit","spu":"L4","ss":74955,"vw":74955,"ct":446,"pc":427,"rev":149910,"rps":2.0,"cv":0.57,"grp":"bundle","sh":8.3,"rsh":2.31},{"k":"g18","n":"L9 Kit","full":"L9 Kit","spu":"L9","ss":69885,"vw":69885,"ct":113,"pc":39,"rev":349425,"rps":5.0,"cv":0.06,"grp":"bundle","sh":7.739,"rsh":5.38},{"k":"g13","n":"L7 Base","full":"L7 Base","spu":"L7","ss":67623,"vw":67623,"ct":621,"pc":255,"rev":338115,"rps":5.0,"cv":0.38,"grp":"solo","sh":7.488,"rsh":5.21},{"k":"g14","n":"L7 Kit","full":"L7 Kit","spu":"L7","ss":57388,"vw":57388,"ct":1276,"pc":1200,"rev":746044,"rps":13.0,"cv":2.09,"grp":"bundle","sh":6.355,"rsh":11.49},{"k":"g10","n":"L5 Kit","full":"L5 Kit","spu":"L5","ss":53736,"vw":53736,"ct":838,"pc":581,"rev":161208,"rps":3.0,"cv":1.08,"grp":"bundle","sh":5.951,"rsh":2.48},{"k":"g16","n":"L8 Kit","full":"L8 Kit","spu":"L8","ss":52865,"vw":52865,"ct":347,"pc":78,"rev":528650,"rps":10.0,"cv":0.15,"grp":"bundle","sh":5.854,"rsh":8.15},{"k":"g15","n":"L8 Base","full":"L8 Base","spu":"L8","ss":52805,"vw":52805,"ct":1068,"pc":632,"rev":105610,"rps":2.0,"cv":1.2,"grp":"solo","sh":5.847,"rsh":1.63},{"k":"g11","n":"L6 Base","full":"L6 Base","spu":"L6","ss":48170,"vw":48170,"ct":882,"pc":539,"rev":529870,"rps":11.0,"cv":1.12,"grp":"solo","sh":5.334,"rsh":8.16},{"k":"g2","n":"L1 Kit","full":"L1 Kit","spu":"L1","ss":44571,"vw":44571,"ct":1144,"pc":987,"rev":267426,"rps":6.0,"cv":2.21,"grp":"bundle","sh":4.936,"rsh":4.12},{"k":"g3","n":"L2 Base","full":"L2 Base","spu":"L2","ss":43936,"vw":43936,"ct":825,"pc":505,"rev":439360,"rps":10.0,"cv":1.15,"grp":"solo","sh":4.865,"rsh":6.77},{"k":"g4","n":"L2 Kit","full":"L2 Kit","spu":"L2","ss":41066,"vw":41066,"ct":517,"pc":30,"rev":82132,"rps":2.0,"cv":0.07,"grp":"bundle","sh":4.547,"rsh":1.27},{"k":"g1","n":"L1 Base","full":"L1 Base","spu":"L1","ss":40471,"vw":40471,"ct":1076,"pc":918,"rev":526123,"rps":13.0,"cv":2.27,"grp":"solo","sh":4.482,"rsh":8.11},{"k":"g6","n":"L3 Kit","full":"L3 Kit","spu":"L3","ss":35941,"vw":35941,"ct":675,"pc":156,"rev":71882,"rps":2.0,"cv":0.43,"grp":"bundle","sh":3.98,"rsh":1.11},{"k":"g9","n":"L5 Base","full":"L5 Base","spu":"L5","ss":25414,"vw":25414,"ct":996,"pc":740,"rev":330382,"rps":13.0,"cv":2.91,"grp":"solo","sh":2.814,"rsh":5.09},{"k":"g7","n":"L4 Base","full":"L4 Base","spu":"L4","ss":25010,"vw":25010,"ct":104,"pc":46,"rev":275110,"rps":11.0,"cv":0.18,"grp":"solo","sh":2.77,"rsh":4.24},{"k":"g17","n":"L9 Base","full":"L9 Base","spu":"L9","ss":13436,"vw":13436,"ct":222,"pc":150,"rev":188104,"rps":14.0,"cv":1.12,"grp":"solo","sh":1.488,"rsh":2.9}],"F":[{"k":"f33","s":"L9","n":"L9 Kit A","rev":2862496,"qty":262,"gm":58,"opm":16.9,"pl":483762,"grp":"bundle","sh":5.533},{"k":"f17","s":"L5","n":"L5 Base A","rev":2785107,"qty":587,"gm":64,"opm":23.7,"pl":660070,"grp":"solo","sh":5.384},{"k":"f10","s":"L3","n":"L3 Base B","rev":2774661,"qty":597,"gm":55,"opm":4.3,"pl":119310,"grp":"solo","sh":5.364},{"k":"f25","s":"L7","n":"L7 Base A","rev":2713366,"qty":535,"gm":44,"opm":20.1,"pl":545387,"grp":"solo","sh":5.245},{"k":"f2","s":"L1","n":"L1 Base B","rev":2712998,"qty":222,"gm":62,"opm":4.5,"pl":122085,"grp":"solo","sh":5.244},{"k":"f26","s":"L7","n":"L7 Base B","rev":2594355,"qty":325,"gm":45,"opm":-6.4,"pl":-166039,"grp":"solo","sh":5.015},{"k":"f30","s":"L8","n":"L8 Base B","rev":2568496,"qty":548,"gm":62,"opm":5.5,"pl":141267,"grp":"solo","sh":4.965},{"k":"f31","s":"L8","n":"L8 Kit A","rev":2496650,"qty":136,"gm":55,"opm":8.4,"pl":209719,"grp":"bundle","sh":4.826},{"k":"f20","s":"L5","n":"L5 Kit B","rev":2433339,"qty":472,"gm":52,"opm":-5.5,"pl":-133834,"grp":"bundle","sh":4.704},{"k":"f11","s":"L3","n":"L3 Kit A","rev":2260909,"qty":265,"gm":61,"opm":2.0,"pl":45218,"grp":"bundle","sh":4.37},{"k":"f22","s":"L6","n":"L6 Base B","rev":2182454,"qty":483,"gm":46,"opm":17.3,"pl":377565,"grp":"solo","sh":4.219},{"k":"f14","s":"L4","n":"L4 Base B","rev":2010922,"qty":221,"gm":51,"opm":24.6,"pl":494687,"grp":"solo","sh":3.887},{"k":"f9","s":"L3","n":"L3 Base A","rev":1985759,"qty":156,"gm":57,"opm":2.2,"pl":43687,"grp":"solo","sh":3.839},{"k":"f27","s":"L7","n":"L7 Kit A","rev":1957819,"qty":420,"gm":58,"opm":6.4,"pl":125300,"grp":"bundle","sh":3.785},{"k":"f16","s":"L4","n":"L4 Kit B","rev":1768099,"qty":488,"gm":47,"opm":33.0,"pl":583473,"grp":"bundle","sh":3.418},{"k":"f15","s":"L4","n":"L4 Kit A","rev":1742847,"qty":263,"gm":53,"opm":30.5,"pl":531568,"grp":"bundle","sh":3.369},{"k":"f5","s":"L2","n":"L2 Base A","rev":1582261,"qty":411,"gm":61,"opm":18.1,"pl":286389,"grp":"solo","sh":3.059},{"k":"f18","s":"L5","n":"L5 Base B","rev":1427808,"qty":407,"gm":51,"opm":11.7,"pl":167054,"grp":"solo","sh":2.76},{"k":"f21","s":"L6","n":"L6 Base A","rev":1130734,"qty":530,"gm":56,"opm":4.6,"pl":52014,"grp":"solo","sh":2.186},{"k":"f6","s":"L2","n":"L2 Base B","rev":1032904,"qty":404,"gm":51,"opm":9.8,"pl":101225,"grp":"solo","sh":1.997},{"k":"f19","s":"L5","n":"L5 Kit A","rev":1027369,"qty":287,"gm":61,"opm":-9.6,"pl":-98627,"grp":"bundle","sh":1.986},{"k":"f13","s":"L4","n":"L4 Base A","rev":1013838,"qty":273,"gm":41,"opm":6.9,"pl":69955,"grp":"solo","sh":1.96},{"k":"f28","s":"L7","n":"L7 Kit B","rev":988866,"qty":547,"gm":45,"opm":-3.3,"pl":-32633,"grp":"bundle","sh":1.912},{"k":"f1","s":"L1","n":"L1 Base A","rev":868620,"qty":188,"gm":64,"opm":-9.9,"pl":-85993,"grp":"solo","sh":1.679},{"k":"f7","s":"L2","n":"L2 Kit A","rev":864399,"qty":242,"gm":47,"opm":16.0,"pl":138304,"grp":"bundle","sh":1.671},{"k":"f23","s":"L6","n":"L6 Kit A","rev":827897,"qty":467,"gm":41,"opm":30.1,"pl":249197,"grp":"bundle","sh":1.6},{"k":"f29","s":"L8","n":"L8 Base A","rev":627318,"qty":212,"gm":61,"opm":30.9,"pl":193841,"grp":"solo","sh":1.213},{"k":"f8","s":"L2","n":"L2 Kit B","rev":574361,"qty":536,"gm":43,"opm":31.4,"pl":180349,"grp":"bundle","sh":1.11},{"k":"f24","s":"L6","n":"L6 Kit B","rev":545218,"qty":183,"gm":42,"opm":28.0,"pl":152661,"grp":"bundle","sh":1.054},{"k":"f4","s":"L1","n":"L1 Kit B","rev":505400,"qty":464,"gm":55,"opm":27.0,"pl":136458,"grp":"bundle","sh":0.977},{"k":"f3","s":"L1","n":"L1 Kit A","rev":355681,"qty":390,"gm":53,"opm":22.2,"pl":78961,"grp":"bundle","sh":0.688},{"k":"f32","s":"L9","n":"L9 Base A","rev":290217,"qty":483,"gm":59,"opm":-7.4,"pl":-21476,"grp":"solo","sh":0.561},{"k":"f12","s":"L3","n":"L3 Kit B","rev":218544,"qty":260,"gm":56,"opm":-6.7,"pl":-14642,"grp":"bundle","sh":0.422}],"C2YM":-60,"C2YV":50,"MON":"Nov 2026"};
+const G = D.G, F = D.F;
+const fByK = {}; F.forEach(f => fByK[f.k] = f);
+const fByGrp = {}, gByGrp = {};
+F.forEach(f => { const k=f.s+'|'+f.grp; (fByGrp[k]||(fByGrp[k]=[])).push(f); });
+G.forEach(g => { const k=g.spu+'|'+g.grp; (gByGrp[k]||(gByGrp[k]=[])).push(g); });
+const GRPNAME = {solo:'Base', bundle:'Bundle', acc:'Accessory'};
+let selected = F[0].k;
+const NS='http://www.w3.org/2000/svg';
+function el(n,a){ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); return e; }
+function txt(x,y,s,a){ const t=el('text',Object.assign({x:x,y:y,'font-size':12.5,fill:'#7b8794'},a||{})); t.textContent=s; return t; }
+const money = v => '¥' + (v>=1e6?(v/1e6).toFixed(2)+'M':(v>=1e4?(v/1e4).toFixed(1)+'×10k':v.toFixed(0)));
+const fmt1 = v => (v>=0?'+':'') + v.toFixed(1);
+const twOf = (s, fs) => { let w=0; for(const ch of String(s)) w += ch.charCodeAt(0)>255?fs:fs*0.56; return w; };
+
+function render(svgId, cfg){
+  const svg=document.getElementById(svgId); svg.innerHTML='';
+  const P={l:78,r:34,t:44,b:64,W:960,H:440};
+  const iw=P.W-P.l-P.r, ih=P.H-P.t-P.b;
+  const X=v=>P.l+(v-cfg.xMin)/(cfg.xMax-cfg.xMin)*iw, Y=v=>P.t+(cfg.yMax-v)/(cfg.yMax-cfg.yMin)*ih;
+  const xr=cfg.xRef, yr=cfg.yRef;
+  if(xr!==null&&yr!==null){ const xm=X(xr),ym=Y(yr);
+    svg.appendChild(el('rect',{x:P.l,y:P.t,width:xm-P.l,height:ym-P.t,fill:'#fafafa'}));
+    svg.appendChild(el('rect',{x:xm,y:P.t,width:P.l+iw-xm,height:ym-P.t,fill:'#fff6f0'}));
+    svg.appendChild(el('rect',{x:P.l,y:ym,width:xm-P.l,height:P.t+ih-ym,fill:'#fafafa'}));
+    svg.appendChild(el('rect',{x:xm,y:ym,width:P.l+iw-xm,height:P.t+ih-ym,fill:'#fff6f0'})); }
+  for(let v=cfg.yMin;v<=cfg.yMax+0.001;v+=cfg.yStep){ const y=Y(v);
+    svg.appendChild(el('line',{x1:P.l,x2:P.l+iw,y1:y,y2:y,stroke:'#e7e9e6','stroke-width':1}));
+    svg.appendChild(txt(P.l-11,y+4,cfg.yFmt(v),{'text-anchor':'end'})); }
+  for(let v=cfg.xMin;v<=cfg.xMax+0.001;v+=cfg.xStep){ const x=X(v);
+    svg.appendChild(el('line',{x1:x,x2:x,y1:P.t+ih,y2:P.t+ih+6,stroke:'#c9cfd6'}));
+    svg.appendChild(txt(x,P.t+ih+22,cfg.xFmt(v),{'text-anchor':'middle'})); }
+  if(xr!==null){ const x=X(xr); svg.appendChild(el('line',{x1:x,x2:x,y1:P.t,y2:P.t+ih,stroke:'#7c8794','stroke-width':1.2,'stroke-dasharray':'6 5'})); }
+  if(yr!==null){ const y=Y(yr); svg.appendChild(el('line',{x1:P.l,x2:P.l+iw,y1:y,y2:y,stroke:'#7c8794','stroke-width':1.2,'stroke-dasharray':'6 5'}));
+    svg.appendChild(txt(P.l+9,y-8,cfg.yRefLabel,{'font-size':11.5,fill:'#5b6672',style:'paint-order:stroke;stroke:#fff;stroke-width:4px'})); }
+  svg.appendChild(txt(P.l+iw,P.t+ih+45,cfg.xTitle,{'text-anchor':'end','font-size':13.5,'font-weight':700,fill:'#44546a'}));
+  svg.appendChild(txt(P.l-56,P.t-16,cfg.yTitle,{'font-size':13.5,'font-weight':700,fill:'#44546a'}));
+  const rows=cfg.rows.slice().sort((a,b)=>b.r-a.r), labels=[];
+  rows.forEach(row=>{ const cx=X(row.x),cy=Y(row.y),rr=row.r,on=cfg.onFn(row),dim=cfg.onSet.size&&!on;
+    const gg=el('g',{style:'cursor:pointer',opacity:dim?0.26:1});
+    gg.appendChild(el('circle',{cx:cx,cy:cy,r:rr,fill:row.color,'fill-opacity':0.84,stroke:'#fff','stroke-width':2.4}));
+    if(on) gg.appendChild(el('circle',{cx:cx,cy:cy,r:rr+5,fill:'none',stroke:'#243447','stroke-width':2.2}));
+    const t=el('title'); t.textContent=row.tip; gg.appendChild(t);
+    gg.addEventListener('click',()=>cfg.click(row)); svg.appendChild(gg);
+    if(cfg.labelAll || on) labels.push({n:row.n,k:row.key,cx:cx,cy:cy,r:rr,on:on,ldy:row.ldy||0}); });
+  labels.sort((a,b)=>b.r-a.r);
+  const boxes=[];
+  labels.forEach(L=>{ const fs=L.on?14:12.4,wfs=twOf(L.n,fs);
+    let best=null;
+    if(L.r>=26&&wfs<=L.r*1.8) best={lx:L.cx,ly:L.cy+4.5,anchor:'middle',inside:true};
+    if(!best){ const r8=L.r+7,cy=L.cy,cands=[];
+      [3,-10,18,-24,33,-38,48,-52].forEach(dv=>{ cands.push([L.cx+r8,cy+dv,'start']); cands.push([L.cx-r8,cy+dv,'end']); });
+      let bs=Infinity;
+      for(let i=0;i<cands.length;i++){ const c=cands[i]; const x1=c[2]==='end'?c[0]-wfs:c[0],x2=x1+wfs,b={x1:x1,y1:c[1]-fs,y2:c[1]+4};
+        const inb=b.x1>=P.l+2&&b.x2<=P.l+iw-2&&b.y1>=P.t+1&&b.y2<=P.t+ih-1;
+        const hit=boxes.some(o=>!(b.x2<o.x1-1||b.x1>o.x2+1||b.y2<o.y1-1||b.y1>o.y2+1));
+        const score=i+(inb?0:1000)+(hit?500:0); if(score<bs){bs=score;best={lx:c[0],ly:c[1],anchor:c[2],inside:false,b:b};} if(bs<8) break; }
+      boxes.push(best.b||{x1:0,x2:0,y1:0,y2:0}); }
+    L.lx=best.lx;L.ly=best.ly;L.anchor=best.anchor;L.inside=!!best.inside; });
+  labels.forEach(L=>{ const a={x:L.lx,y:L.ly,'text-anchor':L.anchor,'font-size':L.on?14:12.4,'font-weight':L.on?700:600,fill:L.inside?'#fff':(L.on?'#243447':'#43505e')};
+    if(!L.inside) a.style='paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round';
+    const t=el('text',a); t.textContent=L.n; t.style.cursor='pointer'; t.addEventListener('click',()=>{const r=cfg.rows.find(x=>x.key===L.k);if(r)cfg.click(r);}); svg.appendChild(t); });
+}
+function short(n){ return n.length>16?n.slice(0,15)+'…':n; }
+function renderCharts(){
+  const cur = fByK[selected], curGrp = cur ? cur.s+'|'+cur.grp : null;
+  const maxG=Math.max(...G.map(r=>r.rev)), maxF=Math.max(...F.map(r=>r.rev));
+  render('c1',{xMin:0,xMax:D.C1X,xStep:10,xFmt:v=>v.toFixed(0)+'%',xTitle:D.X1T,
+    yMin:0,yMax:D.C1Y,yStep:D.C1YS,yFmt:v=>D.C1Y<=30?D.CUR+v.toFixed(0):v.toLocaleString('en-US'),yTitle:D.Y1T,
+    xRef:null,yRef:D.MEANRPS,yRefLabel:'mean '+D.MEANRPS,quads:[],
+    onSet:new Set(curGrp?[curGrp]:[]),onFn:r=>(r.series+'|'+r.form)===curGrp,click:r=>{
+      const fs=fByGrp[r.series+'|'+r.form]; if(fs&&fs.length){selected=fs[0].k;renderAll();}},labelAll:true,
+    rows:G.map(g=>({n:short(g.n),key:g.k,series:g.spu,form:g.grp,x:g.sh,y:g.rps,r:8+Math.sqrt(g.rev/maxG)*32,ldy:g.ldy||0,
+      color:(g.rps>=D.MEANRPS?'#FF6727':'#9A9A9A'),
+      tip:g.n+'｜Series '+g.spu+' · Format '+GRPNAME[g.grp]+'｜View share '+g.sh.toFixed(2)+'%｜Per'+D.U1+' '+D.CUR+g.rps.toFixed(2)+'｜GArevenue '+(g.rev/1e4).toFixed(1)+'×10k'}))});
+  render('c2',{xMin:0,xMax:D.C2X,xStep:D.C2XS,xFmt:v=>v.toFixed(0)+'%',xTitle:'Revenue share →',
+    yMin:D.C2YM,yMax:D.C2YV,yStep:D.C2YS,yFmt:v=>v.toFixed(0)+'%',yTitle:'Op. margin',
+    xRef:null,yRef:0,yRefLabel:'break-even 0%',quads:[],
+    onSet:new Set(curGrp?[curGrp]:[]),onFn:r=>r.key===selected,click:r=>{selected=r.key;renderAll();},labelAll:false,
+    rows:F.map(f=>({n:short(f.n),key:f.k,series:f.s,form:f.grp,x:f.sh,y:f.opm,r:8+Math.sqrt(f.rev/maxF)*32,
+      color:(f.opm>=10?'#FF6727':(f.opm>=0?'#FFA47D':(f.opm>=-10?'#9A9A9A':'#595959'))),
+      tip:f.n+'｜'+f.s+' · '+GRPNAME[f.grp]+'｜revenue '+money(f.rev)+'（Site '+f.sh.toFixed(2)+'%）｜Op. margin '+fmt1(f.opm)+'%｜Gross margin '+f.gm.toFixed(1)+'%｜Units '+f.qty+'｜Op. profit '+money(f.pl)}))});
+}
+function verdict(f){
+  if(f.opm<0) return ['Loss SKU · Review costs','#EFEFEF','#595959'];
+  if(f.opm>=10) return ['Core earner · Margin ≥10%','#FFE1D4','#C94A14'];
+  if(f.opm>=0) return ['Thin margin SKU · Margin 0~10%','#FFF3EC','#C94A14'];
+  return ['Loss SKU · Margin −10~0%','#F7F7F5','#52606F'];
+}
+function renderDetail(){
+  const f=fByK[selected];
+  if(!f){ document.getElementById('detail').innerHTML='<div class="kicker">Selected SKU</div><div class="dname">Select</div><div class="empty">Click a SKU label or chart 2 bubble to compare。</div>'; return; }
+  const vd=verdict(f), grpKey=f.s+'|'+f.grp, gs=gByGrp[grpKey]||[];
+  const rk=F.findIndex(x=>x.k===selected)+1;
+  let h='<div class="kicker">Selected SKU · '+D.SITE+' · '+D.MON+' · Rank '+rk+' / '+F.length+' total</div><div class="dname">'+f.n+'</div>';
+  h+='<span class="verdict" style="background:'+vd[1]+';color:'+vd[2]+'">'+vd[0]+'</span>';
+  h+='<div class="dsec"><h3>Chart 2 · Profitability（Finance SKU basis · CNY）</h3>';
+  h+='<div class="g"><span class="k">Series / Format</span><span class="v">'+f.s+' · '+GRPNAME[f.grp]+'</span></div>';
+  h+='<div class="g"><span class="k">net revenue</span><span class="v">'+money(f.rev)+'</span></div>';
+  h+='<div class="g"><span class="k">Revenue share</span><span class="v">'+f.sh.toFixed(2)+'%</span></div>';
+  h+='<div class="g"><span class="k">Op. margin</span><span class="v">'+fmt1(f.opm)+'%</span></div>';
+  h+='<div class="g"><span class="k">Op. profit</span><span class="v">'+money(f.pl)+'</span></div>';
+  h+='<div class="g"><span class="k">Gross margin</span><span class="v">'+f.gm.toFixed(1)+'%</span></div>';
+  h+='<div class="g"><span class="k">Units</span><span class="v">'+f.qty.toLocaleString()+'</span></div>';
+  h+='</div><div class="dsec"><h3>Chart 1 · Traffic efficiency（GA4 · '+D.CUR+' · Format「'+GRPNAME[f.grp]+'」）</h3>';
+  if(gs.length){
+    const vw=gs.reduce((a,b)=>a+b.vw,0), rev=gs.reduce((a,b)=>a+b.rev,0);
+    h+='<div class="g"><span class="k">Matched GA4 items</span><span class="v">'+gs.length+'</span></div>';
+    h+='<div class="g"><span class="k">Views / Purchases</span><span class="v">'+vw.toLocaleString()+' / '+gs.reduce((a,b)=>a+b.pc,0).toLocaleString()+'</span></div>';
+    h+='<div class="g"><span class="k">View share</span><span class="v">'+gs.reduce((a,b)=>a+b.sh,0).toFixed(2)+'%</span></div>';
+    h+='<div class="g"><span class="k">GA item revenue</span><span class="v">'+D.CUR+(rev/1e4).toFixed(1)+'×10k</span></div>';
+    h+='<div class="gasrc" style="margin-top:8px">'+gs.map(g=>'<div><span title="'+g.n+'">'+short(g.n)+'</span><span>'+g.sh.toFixed(2)+'% · '+D.CUR+g.rps.toFixed(1)+'</span></div>').join('')+'</div>';
+  } else h+='<div class="empty">Format in figure 1 unmatched GA4 item。</div>';
+  h+='</div><div class="gapbox">Chart 1 uses GA4 item scope（'+D.CUR+'），Chart 2 one SKU SKU basis（CNY）；Chart 1 by「Series + Format」and chart 2 link，Currencies differ，compare relative position，use separate amounts。</div>';
+  document.getElementById('detail').innerHTML=h;
+}
+function renderBar(){
+  const bar=document.getElementById('linkbar'); bar.innerHTML='';
+  const hint=document.createElement('span'); hint.style.cssText='font-size:12.5px;color:#8a94a3;margin-right:4px';
+  hint.textContent='Finance SKU（'+F.length+' items，ranked by revenue；Click to link）：'; bar.appendChild(hint);
+  F.forEach((f,i)=>{ const b=document.createElement('button'); b.className='chip'+(selected===f.k?' on':'');
+    b.innerHTML='<span style="opacity:.6;font-size:11px;margin-right:5px">'+(i+1)+'</span>'+short(f.n);
+    b.title=f.n+'｜'+f.s+' · '+GRPNAME[f.grp]+'｜revenue '+money(f.rev)+'｜opm '+fmt1(f.opm)+'%';
+    b.onclick=()=>{selected=f.k;renderAll();}; bar.appendChild(b); });
+  const c=document.createElement('button'); c.className='clearbtn'; c.textContent='Clear'; c.onclick=()=>{selected=null;renderAll();}; bar.appendChild(c);
+}
+function renderAll(){ renderBar(); renderCharts(); renderDetail(); }
+renderAll();
+</script>
+<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Synthetic data</a></body></html>

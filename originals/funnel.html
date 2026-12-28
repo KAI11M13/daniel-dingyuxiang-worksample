@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>DTC October · Place Conversion · Synthetic demo</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --bg:#f4f5f7; --surface-1:#fcfcfb; --border:#e3e3df;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#8a8984;
+  --grid:#e9e8e4;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a;
+  --good:#15803d; --bad:#dc2626; --warn-bg:#fff4c2;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --bg:#121211; --surface-1:#1a1a19; --border:#2e2e2b;
+    --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8f8e86;
+    --grid:#2c2c29;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70;
+    --good:#4ade80; --bad:#f87171; --warn-bg:#4a3d0a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{background:var(--bg);color:var(--text-primary);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;padding:28px 32px 48px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text-secondary);margin:0 0 20px;font-size:13px}
+h2{font-size:16px;margin:28px 0 10px}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card p{margin:0 0 6px;font-size:13px;color:var(--text-secondary)}
+.card b{color:var(--text-primary)}
+table.m{width:100%;border-collapse:collapse}
+table.m th,table.m td{padding:12px 14px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+table.m th{font-size:13px;color:var(--text-secondary);font-weight:600}
+table.m td:first-child{font-weight:600;width:20%}
+table.m td:first-child small{display:block;font-weight:400;color:var(--text-muted);font-size:12px}
+.v{font-size:17px;font-weight:700}
+.c{font-size:12.5px}
+.up{color:var(--good)} .dn{color:var(--bad)} .mu{color:var(--text-muted)}
+.pending{background:var(--warn-bg);padding:1px 6px;border-radius:4px;font-size:13px;color:var(--text-secondary)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart h3{margin:0 0 2px;font-size:14px}
+.chart .cap{margin:0 0 8px;font-size:12px;color:var(--text-muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+svg text{font-size:11px;fill:var(--text-secondary)}
+svg .lbl{fill:var(--text-primary);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;z-index:9}
+.notes li{margin-bottom:6px;font-size:12.5px;color:var(--text-secondary)}
+.notes mark{background:var(--warn-bg);color:inherit;padding:0 2px}
+.read p{margin:0 0 8px}
+@media (max-width:900px){.cards,.charts{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.cards,.charts{grid-template-columns:1fr}.viz-root{padding:16px}}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<h1>Onsite conversion · October overview</h1>
+<p class="sub">US / JP / UK / DE · 2026-10-01 to 10-31 · vs 2026   September, prior year 2025   October · Funnel Shopify sessions, Device GA4 device report</p>
+<div class="cards">
+<div class="card"><h3>Traffic</h3><p>US sessions rose 20% from September. Compare each market with its prior year.</p></div>
+<div class="card"><h3>Conversion</h3><p>The UK converted 1.2% of sessions. The US reached 1.5%.</p></div>
+<div class="card"><h3>Checkout</h3><p>Half of US checkout sessions resulted in an order.</p></div>
+<div class="card"><h3>Devices</h3><p>Mobile devices account for most visits. Compare device rates before adjusting media.</p></div>
+</div>
+<h2>Key metrics</h2>
+<div class="panel"><table class="m" id="mt"></table></div>
+<h2>Charts</h2>
+<div class="charts">
+<div class="panel chart"><h3>Conversion (Orders ÷ Sessions) </h3><p class="cap">Orders per session</p><div class="legend" data-l="3"></div><div id="c1"></div></div>
+<div class="panel chart"><h3>Completion (Orders ÷ Checkouts) </h3><p class="cap">Orders per checkout</p><div class="legend" data-l="3"></div><div id="c2"></div></div>
+<div class="panel chart"><h3>Cart rate (Cart sessions ÷ Sessions) </h3><p class="cap">Carts per session</p><div class="legend" data-l="3"></div><div id="c3"></div></div>
+<div class="panel chart"><h3>October device CVR: Mobile vs Desktop (GA4) </h3><p class="cap">Desktop / mobile ratio, Sep to Oct</p><div class="legend" data-l="dev"></div><div id="c4"></div></div>
+</div>
+<h2>Interpretation</h2>
+<div class="panel read">
+<p>Compare acquisition mix before attributing changes to a campaign.</p>
+<p>Review payment friction where checkout completion trails peers.</p>
+<p>Test a shorter cart flow on mobile.</p>
+</div>
+<h2>Definitions</h2>
+<div class="panel"><ol class="notes">
+<li>Compare acquisition mix before attributing changes to a campaign.</li>
+<li>Review payment friction where checkout completion trails peers.</li>
+<li>Test a shorter cart flow on mobile.</li>
+<li>Sessions are the denominator for conversion.</li>
+<li>Checkout completion uses initiated checkouts.</li>
+<li>Device metrics use analytics events.</li>
+</ol></div>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const sites=['🇺🇸 US','🇯🇵 JP','🇬🇧 UK','🇩🇪 DE'];
+const short=['US','JP','UK','DE'];
+
+const raw={"US":[[120000,6000,3600,1800],[100000,4760,2900,1410],[90000,4068,2520,1188]],"JP":[[130000,5954,3614,1755],[110000,4774,2948,1386],[100000,4100,2580,1170]],"UK":[[140000,5824,3584,1680],[120000,4704,2952,1332],[110000,4048,2596,1122]],"DE":[[150000,5610,3510,1575],[130000,4550,2912,1248],[120000,3912,2568,1044]]};const reported={atc:{},chk:{}};short.forEach(k=>{reported.atc[k]=100*raw[k][0][1]/raw[k][0][0];reported.chk[k]=100*raw[k][0][2]/raw[k][0][0]});const f={
+  atc:r=>r[1]/r[0]*100, chk:r=>r[2]/r[0]*100, cvr:r=>r[3]/r[0]*100, done:r=>r[3]/r[2]*100
+};
+const months=['Current October','Current Sep','Previous October'];
+const fmtPct=(v,d=2)=>v.toFixed(d)+'%';
+function chgPct(a,b){const v=(a/b-1)*100;return (v>=0?'+':'')+v.toFixed(1)+'%'}
+function chgPp(a,b){const v=a-b;return (v>=0?'+':'')+v.toFixed(2)+'pct'}
+function cls(s){return s.startsWith('+')?'up':'dn'}
+
+const rows=[
+ {n:'Sessions',val:s=>(raw[s][0][0]/1e4).toFixed(1)+'×10k',ch:s=>[chgPct(raw[s][0][0],raw[s][1][0]),chgPct(raw[s][0][0],raw[s][2][0])]},
+ {n:'Bounce rate',pending:true},
+ {n:'Cart rate',val:s=>fmtPct(reported.atc[s]),ch:s=>[chgPp(f.atc(raw[s][0]),f.atc(raw[s][1])),chgPp(f.atc(raw[s][0]),f.atc(raw[s][2]))]},
+ {n:'Checkout rate',val:s=>fmtPct(reported.chk[s]),ch:s=>[chgPp(f.chk(raw[s][0]),f.chk(raw[s][1])),chgPp(f.chk(raw[s][0]),f.chk(raw[s][2]))]},
+ {n:'Conversion',sub:'Orders ÷ Sessions',val:s=>fmtPct(f.cvr(raw[s][0])),ch:s=>[chgPp(f.cvr(raw[s][0]),f.cvr(raw[s][1])),chgPp(f.cvr(raw[s][0]),f.cvr(raw[s][2]))]},
+ {n:'Completion',sub:'Orders ÷ Checkouts',val:s=>fmtPct(f.done(raw[s][0])),ch:s=>[chgPp(f.done(raw[s][0]),f.done(raw[s][1])),chgPp(f.done(raw[s][0]),f.done(raw[s][2]))]},
+];
+const dev={"US":[1.12,0.95,2.7,2.64,76,73],"JP":[1.02,0.85,2.42,2.4000000000000004,77,74],"UK":[0.9200000000000002,0.75,2.14,2.16,78,75],"DE":[0.8200000000000001,0.6499999999999999,1.86,1.9200000000000002,79,76]};let h='<tr><th>Metric</th>'+sites.map(s=>`<th>${s}</th>`).join('')+'</tr>';
+for(const r of rows){
+  h+=`<tr><td>${r.n}${r.sub?`<small> (${r.sub}) </small>`:''}</td>`;
+  for(const s of short){
+    if(r.pending){h+='<td><span class="pending">Pending (GA4) </span></td>';continue}
+    const [m,y]=r.ch(s);
+    h+=`<td><div class="v">${r.val(s)}</div><div class="c ${cls(m)}">MoM ${m}</div><div class="c ${cls(y)}">YoY ${y}</div></td>`;
+  }
+  h+='</tr>';
+}
+h+='<tr><td>Mobile CVR<small> (GA4 device report) </small></td>'+short.map(s=>{const d=dev[s];return `<td><div class="v">${d[0].toFixed(2)}%</div><div class="c ${d[0]>=d[1]?'up':'dn'}">Sep ${d[1].toFixed(2)}%</div><div class="c mu">Desktop/Mobile ${(d[2]/d[0]).toFixed(1)} × (Sep ${(d[3]/d[1]).toFixed(1)} ×) </div></td>`}).join('')+'</tr>';
+h+='<tr><td>Mobile share<small> (GA4 device report) </small></td>'+short.map(s=>{const d=dev[s];return `<td><div class="v">${d[4].toFixed(1)}%</div><div class="c mu">MoM +${(d[4]-d[5]).toFixed(1)}pct</div></td>`}).join('')+'</tr>';
+document.getElementById('mt').innerHTML=h;
+
+const col=['var(--series-1)','var(--series-2)','var(--series-3)'];
+document.querySelectorAll('.legend').forEach(el=>{
+  const items=el.dataset.l==='dev'?[['Mobile',col[0]],['Desktop',col[1]]]:months.map((m,i)=>[m,col[i]]);
+  el.innerHTML=items.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+});
+
+const tip=document.getElementById('tip');
+function bars(id,series,names,opts={}){
+  const W=520,H=240,ml=36,mr=8,mt=16,mb=28,iw=W-ml-mr,ih=H-mt-mb;
+  const max=Math.max(...series.flat())*1.15;
+  const step=niceStep(max);const top=Math.ceil(max/step)*step;
+  const y=v=>mt+ih-v/top*ih;
+  const gw=iw/short.length, n=series[0].length, bw=Math.min(26,(gw-24)/n-2);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  for(let t=0;t<=top+1e-9;t+=step){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${+t.toFixed(2)}%</text>`}
+  short.forEach((site,i)=>{
+    const gx=ml+i*gw+(gw-(n*(bw+2)-2))/2;
+    series[i].forEach((v,j)=>{
+      const x=gx+j*(bw+2),yy=y(v),hh=mt+ih-yy;
+      s+=`<path d="M${x},${mt+ih}V${yy+4}q0,-4 4,-4h${bw-8}q4,0 4,4V${mt+ih}Z" fill="${col[j]}" data-t="${site} · ${names[j]}: ${v.toFixed(2)}%"/>`;
+      s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ih}" fill="transparent" data-t="${site} · ${names[j]}: ${v.toFixed(2)}%"/>`;
+      if(j===0||opts.labelAll) s+=`<text class="lbl" x="${x+bw/2}" y="${yy-4}" text-anchor="middle">${v.toFixed(opts.d??2)}</text>`;
+    });
+    s+=`<text x="${ml+i*gw+gw/2}" y="${H-8}" text-anchor="middle">${site}${opts.xs?opts.xs[i]:''}</text>`;
+  });
+  s+='</svg>';
+  const el=document.getElementById(id);el.innerHTML=s;
+  el.querySelectorAll('[data-t]').forEach(r=>{
+    r.addEventListener('mousemove',e=>{tip.style.display='block';tip.textContent=r.dataset.t;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'});
+    r.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+}
+function niceStep(m){const raw=m/4,p=Math.pow(10,Math.floor(Math.log10(raw))),k=raw/p;return (k<=1?1:k<=2?2:k<=5?5:10)*p}
+bars('c1',short.map(s=>raw[s].map(f.cvr)),months);
+bars('c2',short.map(s=>raw[s].map(f.done)),months,{d:1});
+bars('c3',short.map(s=>[reported.atc[s],f.atc(raw[s][1]),f.atc(raw[s][2])]),months);
+bars('c4',short.map(s=>[dev[s][0],dev[s][2]]),['Mobile','Desktop'],{labelAll:true,xs:short.map(s=>` (${(dev[s][3]/dev[s][1]).toFixed(1)}→${(dev[s][2]/dev[s][0]).toFixed(1)}×) `)});
+</script>
+<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Synthetic data</a></body>
+</html>

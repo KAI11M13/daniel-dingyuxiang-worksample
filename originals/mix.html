@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<title>DTC November Product bubble chart · Synthetic demo</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { background:#ffffff; font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Droid Sans Fallback",sans-serif; color:#243447; }
+  #app { width:100%;max-width:1440px;margin:auto; padding:34px 40px 28px; }
+  .head { display:flex; align-items:flex-end; justify-content:space-between; border-bottom:1px solid #d8dde3; padding-bottom:18px; }
+  h1 { font-size:30px; font-weight:700; letter-spacing:.5px; }
+  .sub { font-size:14px; color:#6b7888; margin-top:8px; }
+  .tabs { display:flex; gap:10px; flex-shrink:0; }
+  .tab { font-size:15px; padding:9px 16px; border-radius:8px; border:1px solid #cdd4dc; background:#fff; color:#44546a; cursor:pointer; font-weight:600; white-space:nowrap; }
+  .tab.on { background:#FF6727; color:#fff; border-color:#FF6727; }
+  .main { display:flex; gap:26px; margin-top:20px; }
+  #chart { flex:1 1 70%;min-width:0; background:#ffffff; border:1px solid #e3e1d8; border-radius:10px; }
+  .panel { flex:1 0 320px; }
+  .card { background:#ffffff; border:1px solid #e3e1d8; border-radius:10px; padding:22px 26px 18px; }
+  .kicker { font-size:13px; color:#8a94a3; letter-spacing:1px; }
+  .pname { font-size:30px; font-weight:700; margin:4px 0 10px; }
+  .tag { display:inline-block; font-size:14px; font-weight:600; padding:4px 12px; border-radius:5px; margin-bottom:18px; }
+  .row2 { display:flex; gap:24px; border-top:1px solid #e3e1d8; padding:14px 0; }
+  .kv { flex:1; }
+  .kv .lab { font-size:13px; color:#8a94a3; margin-bottom:5px; white-space:nowrap; }
+  .kv .val { font-size:30px; font-weight:700; line-height:1.15; }
+  .kv .val small { display:block; font-size:12.5px; font-weight:500; color:#6b7888; margin-top:3px; }
+  .sec { border-top:1px solid #e3e1d8; padding:13px 0 3px; }
+  .sec-t { font-size:13px; color:#44546a; font-weight:700; margin-bottom:9px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 26px; }
+  .g { display:flex; justify-content:space-between; font-size:14.5px; border-bottom:1px dashed #e3e1d8; padding-bottom:6px; }
+  .g .k { color:#6b7888; }
+  .g .v { font-weight:700; }
+  .insight { margin-top:16px; background:#FFF3EC; border-left:4px solid #FF6727; border-radius:0 8px 8px 0; padding:14px 18px; font-size:15px; line-height:1.65; }
+  .insight b { color:#C94A14; }
+  .note { font-size:12.5px; color:#98a2af; margin-top:12px; line-height:1.6; }
+  .legend { display:flex; gap:20px; font-size:13px; color:#6b7888; margin-top:10px; align-items:center; }
+  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+</style>
+<style>#chart{max-width:100%;height:auto}.main{min-width:0}@media(max-width:1040px){.main{display:block!important}.head{flex-wrap:wrap}.tabs{flex-wrap:wrap}.panel{width:auto!important}}</style></head>
+<body>
+<div id="app">
+  <div class="head">
+    <div>
+      <h1>November revenue and margin</h1>
+      <div class="sub">Oct 29 to Nov 27 · Area shows net revenue in CNY millions. Lines mark median sales and weighted margin. </div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div id="series" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px"></div><div class="main">
+    <svg id="chart" width="946" height="700" viewBox="0 0 946 700"></svg>
+    <div class="panel">
+      <div class="card" id="card"></div>
+      <div class="insight" id="insight"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#FF6727"></i>Above 10% and average</span>
+        <span><i class="dot" style="background:#FFA47D"></i>Above 10% and below average</span>
+        <span><i class="dot" style="background:#9A9A9A"></i>0% to 10% or less</span>
+        <span><i class="dot" style="background:#595959"></i>Loss</span>
+      </div>
+      <div class="note">Click a bubble for details. Revenue increases to the right, margin increases upward: Top right = core earners, Bottom right = improve margin, Top left = niche earners, Bottom left = review costs and reach. </div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = {"US":{"name":"US","insight":"The largest line contributes 20.3% of displayed revenue. Select a bubble to compare margin with the weighted benchmark.","total":"126.48M","rows":[{"n":"Nova 1","rev":2569,"share":"20.3%","mom":"+28%","ach":"5.70M","gm":"46%","op":22.2,"extra":["Units","703"]},{"n":"Nova 2","rev":2099,"share":"16.6%","mom":"+4%","ach":"2.75M","gm":"58%","op":13.1,"extra":["Units","1216"]},{"n":"Nova 3","rev":2087,"share":"16.5%","mom":"-20%","ach":"4.28M","gm":"58%","op":20.5,"extra":["Units","1503"]},{"n":"Nova 4","rev":1889,"share":"14.9%","mom":"+37%","ach":"3.08M","gm":"50%","op":16.3,"extra":["Units","800"]},{"n":"Nova 5","rev":1858,"share":"14.7%","mom":"+7%","ach":"4.03M","gm":"32%","op":21.7,"extra":["Units","1307"]},{"n":"Nova 6","rev":1823,"share":"14.4%","mom":"-4%","ach":"0.60M","gm":"33%","op":3.3,"extra":["Units","394"]},{"n":"Nova 7","rev":323,"share":"2.6%","mom":"+3%","ach":"0.66M","gm":"39%","op":20.5,"extra":["Units","115"]}]},"UK":{"name":"UK","insight":"The largest line contributes 20.3% of displayed revenue. Select a bubble to compare margin with the weighted benchmark.","total":"139.76M","rows":[{"n":"Nova 1","rev":2843,"share":"20.3%","mom":"-13%","ach":"0.80M","gm":"43%","op":2.8,"extra":["Units","835"]},{"n":"Nova 2","rev":2442,"share":"17.5%","mom":"+45%","ach":"5.71M","gm":"32%","op":23.4,"extra":["Units","253"]},{"n":"Nova 3","rev":2252,"share":"16.1%","mom":"-16%","ach":"0.05M","gm":"34%","op":0.2,"extra":["Units","708"]},{"n":"Nova 4","rev":2084,"share":"14.9%","mom":"-4%","ach":"1.19M","gm":"31%","op":5.7,"extra":["Units","755"]},{"n":"Nova 5","rev":1937,"share":"13.9%","mom":"+47%","ach":"1.72M","gm":"56%","op":8.9,"extra":["Units","985"]},{"n":"Nova 6","rev":1547,"share":"11.1%","mom":"-8%","ach":"-0.39M","gm":"57%","op":-2.5,"extra":["Units","634"]},{"n":"Nova 7","rev":871,"share":"6.2%","mom":"+19%","ach":"-0.48M","gm":"54%","op":-5.5,"extra":["Units","1335"]}]},"JP":{"name":"JP","insight":"The largest line contributes 22.7% of displayed revenue. Select a bubble to compare margin with the weighted benchmark.","total":"128.89M","rows":[{"n":"Nova 1","rev":2925,"share":"22.7%","mom":"-6%","ach":"5.06M","gm":"45%","op":17.3,"extra":["Units","1329"]},{"n":"Nova 2","rev":2693,"share":"20.9%","mom":"+33%","ach":"6.36M","gm":"35%","op":23.6,"extra":["Units","1185"]},{"n":"Nova 3","rev":2187,"share":"17.0%","mom":"-1%","ach":"-0.11M","gm":"38%","op":-0.5,"extra":["Units","661"]},{"n":"Nova 4","rev":1946,"share":"15.1%","mom":"+12%","ach":"2.84M","gm":"34%","op":14.6,"extra":["Units","303"]},{"n":"Nova 5","rev":1934,"share":"15.0%","mom":"+2%","ach":"0.27M","gm":"57%","op":1.4,"extra":["Units","757"]},{"n":"Nova 6","rev":845,"share":"6.6%","mom":"+63%","ach":"0.65M","gm":"37%","op":7.7,"extra":["Units","966"]},{"n":"Nova 7","rev":359,"share":"2.8%","mom":"-11%","ach":"0.76M","gm":"50%","op":21.3,"extra":["Units","1256"]}]},"DE":{"name":"DE","insight":"The largest line contributes 25.6% of displayed revenue. Select a bubble to compare margin with the weighted benchmark.","total":"107.80M","rows":[{"n":"Nova 1","rev":2755,"share":"25.6%","mom":"+64%","ach":"2.73M","gm":"52%","op":9.9,"extra":["Units","1164"]},{"n":"Nova 2","rev":2384,"share":"22.1%","mom":"-23%","ach":"5.44M","gm":"46%","op":22.8,"extra":["Units","1168"]},{"n":"Nova 3","rev":2134,"share":"19.8%","mom":"-4%","ach":"4.93M","gm":"31%","op":23.1,"extra":["Units","1397"]},{"n":"Nova 4","rev":1844,"share":"17.1%","mom":"-8%","ach":"3.23M","gm":"45%","op":17.5,"extra":["Units","1426"]},{"n":"Nova 5","rev":669,"share":"6.2%","mom":"+32%","ach":"1.31M","gm":"43%","op":19.6,"extra":["Units","957"]},{"n":"Nova 6","rev":578,"share":"5.4%","mom":"+39%","ach":"0.91M","gm":"34%","op":15.8,"extra":["Units","147"]},{"n":"Nova 7","rev":416,"share":"3.9%","mom":"-4%","ach":"0.58M","gm":"40%","op":13.9,"extra":["Units","1140"]}]}};
+const P = {l:88, r:30, t:64, b:78, W:946, H:700};
+const iw = P.W-P.l-P.r, ih = P.H-P.t-P.b;
+let curSite = (location.hash||'').replace('#','') || new URLSearchParams(location.search).get('site') || 'US';
+let sel = {};
+const svg = document.getElementById('chart');
+const NS = "http://www.w3.org/2000/svg";
+function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+
+function scales(d){
+  const rev=d.rows.map(r=>r.rev/100), op=d.rows.map(r=>r.op);
+  const xmax=Math.max(...rev)*1.22;
+  let ymin=Math.min(...op), ymax=Math.max(...op);
+  ymin=ymin<0?Math.floor((ymin-6)/10)*10:0; ymax=Math.ceil((ymax+7)/10)*10;
+  const med=rev.slice().sort((a,b)=>a-b)[Math.floor((rev.length-1)/2)];
+  const tw=rev.reduce((s,v)=>s+v,0), tp=d.rows.reduce((s,r)=>s+(r.rev/100)*r.op,0);
+  const avg=tp/tw;
+  return {x:v=>P.l+(v/100)/xmax*iw, y:v=>P.t+(ymax-v)/(ymax-ymin)*ih, xmax,ymin,ymax,med,avg,ref:avg<0?0:avg};
+}
+function opColor(op,avg){ return op<0?"#595959": op<10?"#9A9A9A": op<avg?"#FFA47D":"#FF6727"; }
+function tagOf(r,ref){
+  if(r.op<0) return ["Loss, Review pricing","#EDEDED","#595959"];
+  if(r.op<10) return r.rev/100>=med0?["Volume driver, Review margin","#FFF3EC","#C94A14"]:["Low revenue and margin","#f3f0e8","#7a6a45"];
+  if(r.rev/100>=med0 && r.op>=ref) return ["High revenue and margin","#FFE1D4","#C94A14"];
+  if(r.rev/100>=med0 && r.op<ref) return ["Core volume, Optimize margin","#FFF3EC","#C94A14"];
+  if(r.op>=ref) return ["niche earners, High margin","#FFF3EC","#C94A14"];
+  return ["Low revenue and margin","#f3f0e8","#7a6a45"];
+}
+let med0=0;
+
+function draw(site){
+  const d=DATA[site]; sel[site] ||= d.rows[0].n; const sc=scales(d); med0=sc.med;
+  svg.innerHTML="";
+  const fcol=avg=>avg<0?"#F2F2F2":"#FAFAFA";
+
+  const xm=sc.x(sc.med*100), ya=sc.y(sc.ref);
+  svg.appendChild(el("rect",{x:P.l,y:P.t,width:xm-P.l,height:ya-P.t,fill:"#FAFAFA"}));
+  svg.appendChild(el("rect",{x:xm,y:P.t,width:P.l+iw-xm,height:ya-P.t,fill:"#FFF3EC"}));
+  svg.appendChild(el("rect",{x:P.l,y:ya,width:xm-P.l,height:P.t+ih-ya,fill:fcol(sc.avg)}));
+  svg.appendChild(el("rect",{x:xm,y:ya,width:P.l+iw-xm,height:P.t+ih-ya,fill:fcol(sc.avg)}));
+
+  const hi=sc.ref===0?"Profitable":""; const lo=sc.ref===0?"Loss":"";
+  const tq=[];
+tq.forEach(t=>{const s=el("text",{x:t[1],y:t[2],"text-anchor":t[3],"font-size":14,"font-weight":600,fill:t[4],opacity:.9});s.textContent=t[0];svg.appendChild(s);});
+
+  for(let v=sc.ymin;v<=sc.ymax;v+=10){
+    const y=sc.y(v);
+    svg.appendChild(el("line",{x1:P.l,x2:P.l+iw,y1:y,y2:y,stroke:"#dfe3e1","stroke-width":1}));
+    const t=el("text",{x:P.l-12,y:y+4,"text-anchor":"end","font-size":13,fill:"#7b8794"});t.textContent=v+"%";svg.appendChild(t);
+  }
+
+  const xtick=niceStep(sc.xmax);
+  for(let v=0;v<=sc.xmax+0.001;v+=xtick){
+    const x=sc.x(v*100);
+    const t=el("text",{x:x,y:P.t+ih+26,"text-anchor":"middle","font-size":13,fill:"#7b8794"});t.textContent=v;svg.appendChild(t);
+    svg.appendChild(el("line",{x1:x,x2:x,y1:P.t+ih,y2:P.t+ih+6,stroke:"#c9cfd6"}));
+  }
+
+  if(sc.ymin<0){ const y0=sc.y(0); svg.appendChild(el("line",{x1:P.l,x2:P.l+iw,y1:y0,y2:y0,stroke:"#595959","stroke-width":1.4,"stroke-dasharray":"2 3",opacity:.55})); }
+
+  svg.appendChild(el("line",{x1:xm,x2:xm,y1:P.t,y2:P.t+ih,stroke:"#7c8794","stroke-width":1.3,"stroke-dasharray":"6 5"}));
+  svg.appendChild(el("line",{x1:P.l,x2:P.l+iw,y1:ya,y2:ya,stroke:"#7c8794","stroke-width":1.3,"stroke-dasharray":"6 5"}));
+  const medRight=xm>P.l+iw*0.62;
+  const lm=el("text",{x:medRight?xm-6:xm+6,y:P.t+ih-32,"text-anchor":medRight?"end":"start","font-size":12.5,fill:"#5b6672",style:"paint-order:stroke;stroke:#ffffff;stroke-width:4px"});
+  lm.textContent="Median revenue "+sc.med.toFixed(1)+"M";svg.appendChild(lm);
+  const avgAbove=(ya-P.t)>46;
+  const la=el("text",{x:P.l+10,y:(sc.ref===0)?ya+18:(avgAbove?ya-9:ya+18),"font-size":12.5,fill:"#5b6672",style:"paint-order:stroke;stroke:#ffffff;stroke-width:4px"});
+  la.textContent=(sc.ref===0?"Break-even 0% (Weighted mean "+sc.avg.toFixed(1)+"%) ":"Weighted operating margin "+sc.avg.toFixed(1)+"%");svg.appendChild(la);
+
+  const tx=el("text",{x:P.l+iw,y:P.t+ih+58,"text-anchor":"end","font-size":15,"font-weight":700,fill:"#44546a"});tx.textContent="Revenue / M →";svg.appendChild(tx);
+
+  const rmin=Math.min(...d.rows.map(x=>x.rev)), rmax=Math.max(...d.rows.map(x=>x.rev));
+  const rs=d.rows.map(r=>Math.sqrt(r.rev/rmax)*64);
+
+  const labs=d.rows.map((r,i)=>{
+    const cx=sc.x(r.rev), cy=sc.y(r.op), rr=rs[i];
+    const tw=r.n.length*15+6;
+    let lx=cx+rr+9, anchor="start", inside=false;
+    if(cx+rr+tw>P.l+iw){
+      if(rr>=42){ lx=cx; anchor="middle"; inside=true; }
+      else { lx=cx-rr-9; anchor="end"; }
+    }
+    return {r,cx,cy,rr,ly:inside?cy+5:cy, lx, anchor, inside};
+  });
+  labs.sort((a,b)=>a.ly-b.ly);
+  for(let i=1;i<labs.length;i++){ if(labs[i].inside||labs[i-1].inside) continue; if(labs[i].ly-labs[i-1].ly<20) labs[i].ly=labs[i-1].ly+20; }
+  labs.forEach(L=>{ if(!L.inside) L.ly=Math.min(Math.max(L.ly,P.t+12),P.t+ih-6); });
+
+  labs.forEach(L=>{
+    if(!L.inside && Math.abs(L.ly-L.cy)>8){
+      svg.appendChild(el("line",{x1:L.cx,y1:L.cy,x2:L.lx+(L.anchor==="start"?-4:4),y2:L.ly-4,stroke:"#9aa4af","stroke-width":1}));
+    }
+  });
+
+  d.rows.forEach((r,i)=>{
+    const cx=sc.x(r.rev), cy=sc.y(r.op), rr=rs[i], col=opColor(r.op,sc.ref);
+    const g=el("g",{style:"cursor:pointer"});
+    g.appendChild(el("circle",{cx,cy,r:rr,fill:col,"fill-opacity":.82,stroke:"#ffffff","stroke-width":2.5}));
+    g.addEventListener("click",()=>{sel[site]=r.n;draw(site);});
+    svg.appendChild(g);
+  });
+
+  labs.forEach(L=>{
+    const on=sel[site]===L.r.n;
+    const attrs={x:L.lx,y:L.ly+(L.inside?1:4.5),"text-anchor":L.anchor,"font-size":on?15.5:14.5,"font-weight":on?700:600,
+      fill:L.inside?"#ffffff":(on?opColor(L.r.op,sc.avg):"#33414f")};
+    if(!L.inside) attrs.style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round";
+    const t=el("text",attrs);
+    t.textContent=L.r.n; svg.appendChild(t);
+  });
+
+  const sr=d.rows.findIndex(r=>r.n===sel[site]);
+  if(sr>=0){const r=d.rows[sr];svg.appendChild(el("circle",{cx:sc.x(r.rev),cy:sc.y(r.op),r:rs[sr]+5,fill:"none",stroke:"#243447","stroke-width":2}));}
+
+  const th=el("text",{x:P.l,y:30,"font-size":16,"font-weight":700,fill:"#243447"});th.textContent=d.name+" · November revenue "+d.total;svg.appendChild(th);
+  renderCard(site);
+}
+function niceStep(max){
+  const raw=max/5; const pow=Math.pow(10,Math.floor(Math.log10(raw)));
+  const n=raw/pow; const s=n<=1?1:n<=2?2:n<=5?5:10; return s*pow;
+}
+function renderCard(site){
+  const d=DATA[site]; sel[site] ||= d.rows[0].n; const sc=scales(d);
+  const name=sel[site]||d.rows[0].n; const r=d.rows.find(x=>x.n===name);
+  const [txt,bg,fg]=tagOf(r,sc.ref);
+  const ex=r.extra||[]; let extra="";
+  for(let i=0;i<ex.length;i+=2) extra+=`<div class="g"><span class="k">${ex[i]}</span><span class="v">${ex[i+1]}</span></div>`;
+  document.getElementById('card').innerHTML = `
+    <div class="kicker">Selected line · November · ${d.name}</div>
+    <div class="pname">${r.n}</div>
+    <span class="tag" style="background:${bg};color:${fg}">${txt}</span>
+    <div class="row2">
+      <div class="kv"><div class="lab">Revenue</div><div class="val">${(r.rev/100).toFixed(r.rev>=1000?1:2)}<small>M (${r.rev.toLocaleString()} ×10k) </small></div></div>
+      <div class="kv"><div class="lab">Share</div><div class="val">${r.share}</div></div>
+    </div>
+    <div class="sec"><div class="sec-t">Revenue and profit</div>
+      <div class="grid">
+        <div class="g"><span class="k">MoM</span><span class="v">${r.mom}</span></div>
+        <div class="g"><span class="k">Op. profit</span><span class="v">${r.ach}</span></div>
+      </div>
+    </div>
+    <div class="sec"><div class="sec-t">Profitability</div>
+      <div class="grid">
+        <div class="g"><span class="k">Op. margin</span><span class="v" style="color:${opColor(r.op,sc.avg)}">${r.op.toFixed(1)}%</span></div>
+        <div class="g"><span class="k">Gross margin</span><span class="v">${r.gm}</span></div>
+        ${extra}
+      </div>
+    </div>`;
+  document.getElementById('insight').innerHTML=d.insight;
+const list=document.getElementById('series');list.innerHTML='';
+d.rows.forEach(row=>{let btn=document.createElement('button');btn.textContent=row.n;btn.className='tab'+(row.n===name?' on':'');btn.onclick=()=>{sel[site]=row.n;draw(site)};list.append(btn)});
+}
+
+const tabs=document.getElementById('tabs');
+Object.keys(DATA).forEach(k=>{
+  const b=document.createElement('div');b.className='tab'+(k===curSite?' on':'');b.textContent=DATA[k].name;
+  b.onclick=()=>{curSite=k;[...tabs.children].forEach((c,i)=>c.classList.toggle('on',Object.keys(DATA)[i]===k));draw(k);};
+  tabs.appendChild(b);
+});
+if(!sel[curSite]) sel[curSite]=DATA[curSite].rows[0].n;
+draw(curSite);
+</script>
+<a href="../index.html#work" style="position:fixed;bottom:6px;left:6px;padding:4px 10px;font:12px system-ui;background:#142e2d;color:white;z-index:9999;border-radius:4px">← Portfolio · Synthetic data</a></body>
+</html>
