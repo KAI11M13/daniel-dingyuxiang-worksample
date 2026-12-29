@@ -39,4 +39,5 @@ English editions of selected e-commerce reports. Public copies retain the source
 * [Product portfolio · Sample Data](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/mix.html)
 * [Campaign calendar · Sample Data](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/calendar.html)
 * [Onsite conversion · Sample Data](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/funnel.html)
+* [Customer intent monitor · Sample Data](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/intent.html)
 * [Partnership valuation · Sample Data](https://kai11m13.github.io/daniel-dingyuxiang-worksample/originals/partners.html)
