@@ -8,6 +8,7 @@
 | Market prioritization | Automotive | [BYD electric vehicles in Singapore](work-samples/market-entry-ev-singapore/) | Public data |
 | Demand forecasting | Liquor retail | [Iowa liquor purchases](work-samples/demand-forecasting-liquor-retail/) | Public data |
 | Quality control | Online marketplace | [Olist marketplace](work-samples/quality-control-marketplace/) | Public data |
+| Customer conversion | E-commerce | [Taobao shoppers](work-samples/customer-conversion-taobao/) | Public data |
 
 ## Technical skills
 
